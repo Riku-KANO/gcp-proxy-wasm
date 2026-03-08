@@ -1,0 +1,34 @@
+# ローカルテスト用: Envoy + upstream (nginx) で動作確認
+services:
+  # Wasm プラグインのビルド
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    volumes:
+      - wasm_output:/out
+
+  # Envoy プロキシ (Wasm フィルター適用)
+  envoy:
+    image: envoyproxy/envoy:v1.31-latest
+    depends_on:
+      builder:
+        condition: service_completed_successfully
+    volumes:
+      - ./envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - wasm_output:/etc/envoy/wasm:ro
+    ports:
+      - "10000:10000"
+      - "9901:9901"
+
+  # テスト用 upstream サーバー
+  upstream:
+    image: nginx:alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./test/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  wasm_output:

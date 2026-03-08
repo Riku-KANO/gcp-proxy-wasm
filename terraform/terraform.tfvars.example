@@ -1,0 +1,19 @@
+project_id     = "your-gcp-project-id"
+region         = "asia-northeast1"
+plugin_version = "v1"
+
+# ローカルビルドした場合のパス
+wasm_file_path = "../target/wasm32-wasip1/release/gcp_proxy_wasm.wasm"
+
+# Docker ビルドで抽出した場合のパス
+# wasm_file_path = "../out/plugin.wasm"
+
+plugin_config = <<-EOT
+{
+  "custom_headers": [
+    {"name": "x-custom-header", "value": "hello-from-wasm"}
+  ],
+  "enable_request_logging": true,
+  "blocked_paths": ["/admin"]
+}
+EOT
